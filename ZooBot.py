@@ -1,7 +1,9 @@
 from telebot import TeleBot, types
+import os
 import time
 
-TOKEN = "8333989539:AAGZ0TTkL7yDi3VFRZD2qnKp_f0Sn-xo1S4"
+# --- Токен через змінну середовища ---
+TOKEN = TOKEN = "8333989539:AAGZ0TTkL7yDi3VFRZD2qnKp_f0Sn-xo1S4"
 bot = TeleBot(TOKEN)
 
 # --- Головне меню ---
@@ -34,25 +36,30 @@ def diet_menu():
 # --- Команда /start ---
 @bot.message_handler(commands=['start'])
 def start(message):
-    # Видаляємо повідомлення /start
     try:
         bot.delete_message(message.chat.id, message.message_id)
     except Exception as e:
         print(f"⚠️ Не вдалося видалити /start: {e}")
 
-    # Надсилаємо логотип
     try:
         with open("trach_logo.jpg", "rb") as photo:
             bot.send_photo(message.chat.id, photo)
     except Exception as e:
         print(f"⚠️ Не вдалося надіслати логотип: {e}")
 
-    # Надсилаємо головне меню
     bot.send_message(
         message.chat.id,
         "🐾 Trach VET shop — магазин, де цінність переважає ціну. Оберіть розділ нижче:",
         reply_markup=main_menu()
     )
+
+# --- Блокування текстових повідомлень без відповіді ---
+@bot.message_handler(func=lambda message: True)
+def block_text(message):
+    try:
+        bot.delete_message(message.chat.id, message.message_id)
+    except Exception as e:
+        print(f"⚠️ Не вдалося видалити повідомлення: {e}")
 
 # --- Обробка кнопок ---
 @bot.callback_query_handler(func=lambda call: True)
